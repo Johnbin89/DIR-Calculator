@@ -148,6 +148,18 @@ class SocketOriginTestCase(unittest.TestCase):
         self.assertEqual(self.handshake(allowed, 'https://evil.example'), 400)
 
 
+class SocketDisconnectTestCase(unittest.TestCase):
+    def test_disconnect_without_leave_updates_remaining_clients(self):
+        app = create_app('testing')
+        a, b = socketio.test_client(app), socketio.test_client(app)
+        a.emit('join', {'room': 'abcdef'})
+        b.emit('join', {'room': 'abcdef'})
+        a.get_received()
+        b.disconnect()
+        self.assertEqual([e['args'][1] for e in a.get_received() if e['name'] == 'leave'], [0])
+        a.disconnect()
+
+
 class SocketValidationTestCase(unittest.TestCase):
     def setUp(self):
         self.app = create_app('testing')
